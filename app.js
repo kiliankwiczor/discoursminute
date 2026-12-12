@@ -246,7 +246,8 @@
     if (locked) {
       h += `<div class="speech">${speechHTML(r, true)}<div class="veil"><p><b>La suite de ton discours est prête.</b><br>Portrait, histoire, message et toast : débloque-la pour la lire en entier.</p></div></div>`;
       h += `<h2 class="center">Débloque ton discours</h2><div class="grid3 prices">${priceCards('result')}</div>`;
-      h += `<p class="micro center">Paiement sécurisé · Pas d’abonnement · Accès immédiat sur cet appareil<br>En payant, tu demandes l’accès immédiat au contenu et tu renonces à ton droit de rétractation (art. L221-28 du Code de la consommation). <a href="cgv.html">CGV</a></p>`;
+      h += `<label class="consent" id="consent-box"><input type="checkbox" id="cgv-ok"> <span>J’accepte les <a href="cgv.html" target="_blank" rel="noopener">CGV</a> et je demande l’accès immédiat à mon discours. Je reconnais perdre mon droit de rétractation pour ce contenu numérique (art. L221-28 du Code de la consommation ; la visio du Coaching reste remboursable avant d’avoir lieu).</span></label>`;
+      h += `<p class="micro center">Paiement sécurisé par Stripe · Pas d’abonnement · Accès immédiat sur cet appareil</p>`;
       h += `<p class="center"><button class="link" id="regen">Je préfère une autre version de l’aperçu</button> · <button class="link" id="edit">Modifier mes réponses</button></p>`;
     } else {
       const full = st.tier === 'complet' || st.tier === 'coaching';
@@ -281,7 +282,7 @@
     bindCommon();
   }
   function upsell() {
-    return `<div class="coach"><b>Inclus dans la formule Complet</b><p>Version express, fiche prompteur et conseils de scène pour ne pas trembler.</p><button class="btn" data-buy="complet">Passer au Complet</button></div>`;
+    return `<div class="coach"><b>Inclus dans la formule Complet</b><p>Version express, fiche prompteur et conseils de scène pour ne pas trembler.</p><label class="consent" id="consent-box"><input type="checkbox" id="cgv-ok"> <span>J’accepte les <a href="cgv.html" target="_blank" rel="noopener">CGV</a>, je demande l’accès immédiat et je reconnais perdre mon droit de rétractation pour ce contenu numérique.</span></label><button class="btn" data-buy="complet">Passer au Complet</button></div>`;
   }
   function bindCommon() {
     const regen = $('#regen'); if (regen) regen.onclick = () => { st.seed = (Math.random() * 1e9) | 0; st.ai = null; save(st); renderResult(); };
@@ -296,6 +297,8 @@
   // Le mode test (déblocage sans payer) ne marche qu’en local, jamais sur le vrai site.
   const testAllowed = () => { return location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /claudeusercontent\.com$|claude\.ai$/.test(location.hostname); };
   function buy(tier) {
+    const ok = $('#cgv-ok');
+    if (ok && !ok.checked) { const box = $('#consent-box'); box.classList.add('need'); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); ok.focus(); return; }
     st.pending = tier; save(st);
     const link = C.liens[tier];
     if (link) { const ref = `${source()}_${st.answers && st.answers.occasion || 'x'}_${tier}`.slice(0, 190); location.href = link + (link.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(ref); return; }

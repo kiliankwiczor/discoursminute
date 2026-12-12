@@ -11,8 +11,8 @@ window.DM_CONFIG = {
   marque: 'Discours Minute',
   prix: { essentiel: '9,90 €', complet: '14,90 €', coaching: '49 €' },
   liens: {
-    essentiel: '', // ex. https://buy.stripe.com/xxxx
-    complet: '',
+    essentiel: 'https://buy.stripe.com/00weVe4h82e61WIcMu77O01',
+    complet: 'https://buy.stripe.com/cNi9AU14Wg4W7h2cMu77O02',
     coaching: '',
   },
   // Empreintes SHA-256 des clés de retour Stripe (la clé elle-même n'est pas dans le code).

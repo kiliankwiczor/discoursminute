@@ -13,7 +13,7 @@ window.DM_CONFIG = {
   liens: {
     essentiel: 'https://buy.stripe.com/00weVe4h82e61WIcMu77O01',
     complet: 'https://buy.stripe.com/cNi9AU14Wg4W7h2cMu77O02',
-    coaching: '',
+    coaching: 'https://buy.stripe.com/8x200k7tkdWO6cY13M77O00',
   },
   // Empreintes SHA-256 des clés de retour Stripe (la clé elle-même n'est pas dans le code).
   cles: {

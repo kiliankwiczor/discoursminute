@@ -2,7 +2,7 @@
 
 > Discours Minute est un site français qui écrit en 3 minutes un discours personnalisé pour trois occasions : témoin de mariage, anniversaire et pot de départ (retraite, mutation ou changement d'entreprise). L'utilisateur répond à une dizaine de questions (prénoms, lien, qualités, anecdote, ton, durée), lit gratuitement le début du discours, puis paie une seule fois pour débloquer la suite. Pas d'abonnement, pas de compte.
 
-Site : https://discoursminute.fr/
+Site : https://kiliankwiczor.github.io/discoursminute/
 
 ## En bref
 
@@ -13,16 +13,16 @@ Site : https://discoursminute.fr/
 - Confidentialité : le discours est calculé dans le navigateur, les réponses ne sont envoyées à aucun serveur.
 - Écriture : assemblage automatique sur une structure de discours éprouvée ; le texte est une base à relire et à personnaliser.
 - Paiement : carte bancaire via Stripe.
-- Contact : contact@discoursminute.fr
+- Contact : kilianlamare@gmail.com
 
 ## Guides gratuits
 
-- [Discours de témoin de mariage : 3 exemples et la méthode](https://discoursminute.fr/discours-temoin-mariage-exemple.html) : structure en 7 étapes, exemples drôle, émouvant et court, erreurs à éviter, durée idéale.
-- [Discours d'anniversaire](https://discoursminute.fr/discours-anniversaire.html) : structure en 6 étapes, exemple pour les 60 ans d'une mère, erreurs à éviter.
-- [Discours de départ en retraite](https://discoursminute.fr/discours-depart-retraite.html) : structure en 6 étapes, exemple pour un collègue, erreurs à éviter au pot de départ.
+- [Discours de témoin de mariage : 3 exemples et la méthode](https://kiliankwiczor.github.io/discoursminute/discours-temoin-mariage-exemple.html) : structure en 7 étapes, exemples drôle, émouvant et court, erreurs à éviter, durée idéale.
+- [Discours d'anniversaire](https://kiliankwiczor.github.io/discoursminute/discours-anniversaire.html) : structure en 6 étapes, exemple pour les 60 ans d'une mère, erreurs à éviter.
+- [Discours de départ en retraite](https://kiliankwiczor.github.io/discoursminute/discours-depart-retraite.html) : structure en 6 étapes, exemple pour un collègue, erreurs à éviter au pot de départ.
 
 ## Pages utiles
 
-- [Accueil et générateur](https://discoursminute.fr/)
-- [Conditions générales de vente](https://discoursminute.fr/cgv.html)
-- [Mentions légales et confidentialité](https://discoursminute.fr/mentions-legales.html)
+- [Accueil et générateur](https://kiliankwiczor.github.io/discoursminute/)
+- [Conditions générales de vente](https://kiliankwiczor.github.io/discoursminute/cgv.html)
+- [Mentions légales et confidentialité](https://kiliankwiczor.github.io/discoursminute/mentions-legales.html)

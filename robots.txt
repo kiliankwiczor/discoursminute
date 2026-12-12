@@ -15,4 +15,4 @@ User-agent: Applebot-Extended
 User-agent: MistralAI-User
 Allow: /
 
-Sitemap: https://discoursminute.fr/sitemap.xml
+Sitemap: https://kiliankwiczor.github.io/discoursminute/sitemap.xml

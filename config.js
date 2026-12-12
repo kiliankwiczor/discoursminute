@@ -25,5 +25,5 @@ window.DM_CONFIG = {
   // Sur GitHub Pages, laisse vide (pas de serveur). Mets '/api/generate' seulement si tu passes sur Vercel avec une clé IA.
   aiEndpoint: '',
   // Adresse neutre à créer avec le nom de domaine (ne pas mettre d'adresse perso : le site est anonyme).
-  emailContact: 'contact@discoursminute.fr',
+  emailContact: 'kilianlamare@gmail.com',
 };

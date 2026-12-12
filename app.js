@@ -115,18 +115,18 @@
     for (const f of s.champs) {
       const v = st.answers[f.id];
       h += `<div class="field" data-id="${f.id}">`;
-      if (f.label) h += `<label for="f-${f.id}">${esc(f.label)}</label>`;
+      if (f.label) h += (f.type === 'choice' || f.type === 'multi') ? `<p class="label">${esc(f.label)}</p>` : `<label for="f-${f.id}">${esc(f.label)}</label>`;
       if (f.type === 'text' || f.type === 'number') {
         h += `<input id="f-${f.id}" type="${f.type === 'number' ? 'number' : 'text'}" ${f.type === 'number' ? 'min="0" max="120" inputmode="numeric"' : 'maxlength="160"'} placeholder="${esc(f.placeholder || '')}" value="${esc(v || '')}">`;
       } else if (f.type === 'textarea') {
         h += `<textarea id="f-${f.id}" rows="5" maxlength="700" placeholder="${esc(f.placeholder || '')}">${esc(v || '')}</textarea>`;
       } else {
         const sel = f.type === 'multi' ? (v || []) : [v];
-        h += `<div class="chips ${f.type}">` + f.options.map(([k, l]) => `<button type="button" class="chip${sel.includes(k) ? ' on' : ''}" data-k="${k}">${esc(l)}</button>`).join('') + `</div>`;
+        h += `<div class="chips ${f.type}" role="group" aria-label="${esc(f.label || s.titre)}">` + f.options.map(([k, l]) => `<button type="button" class="chip${sel.includes(k) ? ' on' : ''}" aria-pressed="${sel.includes(k)}" data-k="${k}">${esc(l)}</button>`).join('') + `</div>`;
       }
       h += `</div>`;
     }
-    h += `<p class="err" id="err" hidden></p><div class="nav">`;
+    h += `<p class="err" id="err" role="alert" hidden></p><div class="nav">`;
     h += st.step > 0 ? `<button class="btn btn-ghost" id="prev">← Retour</button>` : `<button class="btn btn-ghost" id="home">← Accueil</button>`;
     h += `<button class="btn" id="next">${st.step === steps.length - 1 ? 'Écrire mon discours ✨' : 'Suivant →'}</button></div>`;
     $('#quiz').innerHTML = h;
@@ -135,11 +135,11 @@
       const id = box.parentElement.dataset.id; const f = s.champs.find((x) => x.id === id);
       box.addEventListener('click', (ev) => {
         const b = ev.target.closest('.chip'); if (!b) return;
-        if (f.type === 'choice') { box.querySelectorAll('.chip').forEach((x) => x.classList.remove('on')); b.classList.add('on'); }
+        if (f.type === 'choice') { box.querySelectorAll('.chip').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); }
         else {
           const on = box.querySelectorAll('.chip.on').length;
           if (!b.classList.contains('on') && on >= (f.max || 99)) { const e = $('#err'); e.textContent = `Maximum ${f.max} choix.`; e.hidden = false; return; }
-          b.classList.toggle('on');
+          b.setAttribute('aria-pressed', String(b.classList.toggle('on')));
         }
       });
     });
@@ -189,17 +189,17 @@
       { id: 'quand', label: 'Le grand jour, c’est quand ?', options: [['semaine', 'Dans moins d’une semaine'], ['mois', 'Dans le mois'], ['plus', 'Dans plus d’un mois']] },
       { id: 'stress', label: 'Ton stress à l’idée de parler en public ?', options: [['zen', '😎 Zen'], ['moyen', '😬 Un peu'], ['panique', '😱 Panique totale']] },
     ];
-    $('#load-q').innerHTML = qs.map((q) => `<div class="field" data-id="${q.id}"><label>${esc(q.label)}</label><div class="chips choice">${q.options.map(([k, l]) => `<button type="button" class="chip" data-k="${k}">${esc(l)}</button>`).join('')}</div></div>`).join('');
+    $('#load-q').innerHTML = qs.map((q) => `<div class="field" data-id="${q.id}"><p class="label">${esc(q.label)}</p><div class="chips choice" role="group" aria-label="${esc(q.label)}">${q.options.map(([k, l]) => `<button type="button" class="chip" data-k="${k}">${esc(l)}</button>`).join('')}</div></div>`).join('');
     $('#load-q').onclick = (ev) => {
       const b = ev.target.closest('.chip'); if (!b) return;
       const box = b.parentElement; box.querySelectorAll('.chip').forEach((x) => x.classList.remove('on')); b.classList.add('on');
       st.extra[box.parentElement.dataset.id] = b.dataset.k;
     };
     const minWait = new Promise((r) => setTimeout(r, 6500));
-    Promise.all([callAI(), minWait]).then(([ai]) => {
+    Promise.all([callAI(), minWait]).then(async ([ai]) => {
       clearInterval(tick); st.ai = ai;
       // Paiement fait dans un autre navigateur : le crédit débloque ce discours.
-      try { const cr = localStorage.getItem('dm_credit'); if (cr && !st.tier) { st.tier = cr; localStorage.removeItem('dm_credit'); } } catch (e) {}
+      try { const cr = localStorage.getItem('dm_credit'); if (cr && !st.tier) { const i = cr.indexOf(':'), t = cr.slice(0, i), k = cr.slice(i + 1); localStorage.removeItem('dm_credit'); if (await keyOk(t, k)) { st.tier = t; st.k = k; } } } catch (e) {}
       save(st); renderResult();
     });
   }
@@ -295,7 +295,7 @@
   (function () { try { const q = new URLSearchParams(location.search); const s = (q.get('src') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30); if (s) localStorage.setItem(SRC_KEY, s); } catch (e) {} })();
   const source = () => { try { return localStorage.getItem(SRC_KEY) || 'direct'; } catch (e) { return 'direct'; } };
   // Le mode test (déblocage sans payer) ne marche qu’en local, jamais sur le vrai site.
-  const testAllowed = () => { return location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /claudeusercontent\.com$|claude\.ai$/.test(location.hostname); };
+  const testAllowed = () => { return location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ; };
   function buy(tier) {
     const ok = $('#cgv-ok');
     if (ok && !ok.checked) { const box = $('#consent-box'); box.classList.add('need'); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); ok.focus(); return; }
@@ -309,9 +309,9 @@
     n.textContent = 'Mode test : paiement simulé (aucun lien de paiement configuré dans config.js).';
     const r = $('#app'); if (r) r.prepend(n);
   }
-  function unlock(tier) {
+  function unlock(tier, k) {
     const rank = { essentiel: 1, complet: 2, coaching: 3 };
-    if (!st.tier || rank[tier] > rank[st.tier]) st.tier = tier;
+    if (!st.tier || rank[tier] > rank[st.tier]) { st.tier = tier; st.k = k || ''; }
     delete st.pending; save(st); show('app'); renderResult();
   }
 
@@ -335,32 +335,40 @@
   const params = new URLSearchParams(location.search);
   const paid = params.get('paye'), key = params.get('k') || '';
   const occ = params.get('occasion');
-  const saved = load();
-  if (paid || occ) history.replaceState(null, '', location.pathname);
-  if (paid && saved && ['essentiel', 'complet', 'coaching'].includes(paid)) {
-    keyOk(paid, key).then((ok) => {
-      st = saved;
-      if (ok) { unlock(paid); return; }
-      show('app'); renderResult();
-      const n = document.createElement('p'); n.className = 'legal';
-      n.textContent = 'Nous n’avons pas pu confirmer ton paiement. Si tu as payé, écris-nous à ' + C.emailContact + ' avec ton reçu Stripe : on te débloque tout de suite.';
-      $('#app').prepend(n);
-    });
-  } else if (paid && ['essentiel', 'complet', 'coaching'].includes(paid)) {
-    // Payé, mais le discours a été écrit dans un autre navigateur (ex. appli Instagram) : on garde un crédit.
-    keyOk(paid, key).then((ok) => {
-      const bar = document.createElement('div'); bar.className = 'resume';
-      if (ok) { try { localStorage.setItem('dm_credit', paid); } catch (e) {} bar.textContent = 'Paiement reçu, merci ! Ton discours a été écrit dans un autre navigateur. Refais le questionnaire ici : il sera débloqué automatiquement.'; }
-      else bar.textContent = 'Nous n’avons pas pu confirmer ton paiement. Si tu as payé, écris-nous à ' + C.emailContact + ' avec ton reçu Stripe.';
-      document.body.prepend(bar);
-    });
-  } else if (occ && QUESTIONS[occ]) {
-    start(occ);
-  } else if (saved && saved.tier) {
-    // Retour d'un client qui a déjà payé : on lui propose de reprendre son discours.
-    const bar = document.createElement('div'); bar.className = 'resume';
-    bar.innerHTML = `Ton discours est sauvegardé sur cet appareil. <button class="link" id="resume">Le retrouver →</button>`;
-    document.body.prepend(bar);
-    $('#resume').onclick = () => { st = saved; bar.remove(); show('app'); renderResult(); };
+  // Un discours débloqué n'est rouvert que si sa clé de paiement est valide : modifier le stockage du navigateur ne suffit pas.
+  async function proven(x) {
+    if (!x || !x.tier || testAllowed()) return x;
+    if (await keyOk(x.tier, x.k || '')) return x;
+    x.tier = null; delete x.k; save(x); return x;
   }
+  (async function boot() {
+    const saved = await proven(load());
+    if (paid || occ) history.replaceState(null, '', location.pathname);
+    if (paid && saved && ['essentiel', 'complet', 'coaching'].includes(paid)) {
+      keyOk(paid, key).then((ok) => {
+        st = saved;
+        if (ok) { unlock(paid, key); return; }
+        show('app'); renderResult();
+        const n = document.createElement('p'); n.className = 'legal';
+        n.textContent = 'Nous n’avons pas pu confirmer ton paiement. Si tu as payé, écris-nous à ' + C.emailContact + ' avec ton reçu Stripe : on te débloque tout de suite.';
+        $('#app').prepend(n);
+      });
+    } else if (paid && ['essentiel', 'complet', 'coaching'].includes(paid)) {
+      // Payé, mais le discours a été écrit dans un autre navigateur (ex. appli Instagram) : on garde un crédit.
+      keyOk(paid, key).then((ok) => {
+        const bar = document.createElement('div'); bar.className = 'resume';
+        if (ok) { try { localStorage.setItem('dm_credit', paid + ':' + key); } catch (e) {} bar.textContent = 'Paiement reçu, merci ! Ton discours a été écrit dans un autre navigateur. Refais le questionnaire ici : il sera débloqué automatiquement.'; }
+        else bar.textContent = 'Nous n’avons pas pu confirmer ton paiement. Si tu as payé, écris-nous à ' + C.emailContact + ' avec ton reçu Stripe.';
+        document.body.prepend(bar);
+      });
+    } else if (occ && QUESTIONS[occ]) {
+      start(occ);
+    } else if (saved && saved.tier) {
+      // Retour d'un client qui a déjà payé : on lui propose de reprendre son discours.
+      const bar = document.createElement('div'); bar.className = 'resume';
+      bar.innerHTML = `Ton discours est sauvegardé sur cet appareil. <button class="link" id="resume">Le retrouver →</button>`;
+      document.body.prepend(bar);
+      $('#resume').onclick = () => { st = saved; bar.remove(); show('app'); renderResult(); };
+    }
+  })();
 })();

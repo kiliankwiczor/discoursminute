@@ -1,0 +1,10 @@
+A POSTER/
+visuels/
+node_modules/
+*.log
+.env
+SECRETS*.txt
+LISEZ-MOI.md
+serveur-local.mjs
+package.json
+api/
